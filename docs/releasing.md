@@ -63,8 +63,8 @@ everything else keeps working — re-run `export-login` and replace the secret.
 
 - `ghcr.io/cwpetrich/abs-butler:0.4.0`, `:0.4`, and `:latest`, each a manifest covering amd64 and
   arm64, so `docker pull` gets the right one with no flags.
-- Two `.snap` files on the run's artifacts, and the same builds pushed to the store's stable
-  channel.
+- Two `.snap` files on the run's artifacts. They are pushed to the store's stable channel only
+  when `SNAPCRAFT_STORE_CREDENTIALS` is set; until then the publish step is skipped.
 
 `docker-compose.yml` points at `:latest`, so an existing install upgrades with:
 

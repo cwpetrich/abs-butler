@@ -2,23 +2,35 @@
 
 # Running abs-butler as a snap
 
-The snap installs abs-butler as a system service, supervised by systemd, with the same CLI available
-against the same database.
+The snap packages abs-butler as a system service, supervised by systemd, with the same CLI available
+against the same database. The recipe is `snap/snapcraft.yaml`. A release builds it for **amd64 and
+arm64** and uploads the files as workflow artifacts. It does not publish them: the store step runs
+only when `SNAPCRAFT_STORE_CREDENTIALS` is set, and the Snap Store has no snap named `abs-butler`.
 
-## Quick start
+To run this package, build it and install the file you built.
+
+## Building it
 
 ```bash
-sudo snap install abs-butler
+sudo snap install snapcraft --classic
+sudo lxd init --auto
+snapcraft pack --use-lxd
+sudo snap install --dangerous ./abs-butler_*.snap
 sudo snap connect abs-butler:removable-media    # only needed for organize
 ```
+
+`--dangerous` is required because a locally built snap carries no store signature.
+
+The build bundles Node from nodejs.org, pinned by checksum in `snap/snapcraft.yaml`, because Ubuntu
+24.04 ships Node 18 and `node:sqlite` needs 22.13 or newer. Nothing in abs-butler compiles: the only
+runtime dependencies are `commander`, `dotenv`, and `zod`, and SQLite is built into Node.
+`snapcraft pack` builds for the machine you are on. A Raspberry Pi or an ARM NAS needs the arm64
+build, which the release workflow produces on an arm64 runner.
 
 Open <http://localhost:13380>, set a password, and add your server's URL and API token. The service
 starts automatically on install and on boot.
 
-Built for **amd64 and arm64**, so a Raspberry Pi or an ARM NAS running AudiobookShelf can host the
-butler beside it.
-
-That second command is not optional if you want to organize files, and it has no equivalent
+Connecting `removable-media` is required if you want to organize files, and it has no equivalent
 elsewhere — see [Reaching your library](#reaching-your-library).
 
 ### The setup window
@@ -167,18 +179,3 @@ If you want the database and its key separated — so a leaked backup is not a l
 `abs-butler.db` on its own and keep `secret.key` somewhere else. Restoring one without the other
 leaves the stored API token unreadable, and abs-butler says so plainly rather than failing
 mysteriously; you would re-enter the token.
-
-## Building from source
-
-```bash
-sudo snap install snapcraft --classic
-sudo lxd init --auto
-snapcraft pack --use-lxd
-sudo snap install --dangerous ./abs-butler_*.snap
-```
-
-`--dangerous` is required for a locally built snap, which carries no store signature.
-
-The build bundles Node from nodejs.org, pinned by checksum in `snap/snapcraft.yaml`, because Ubuntu
-24.04 ships Node 18 and `node:sqlite` needs 22.13 or newer. Nothing in abs-butler compiles: the only
-runtime dependencies are `commander`, `dotenv`, and `zod`, and SQLite is built into Node.
