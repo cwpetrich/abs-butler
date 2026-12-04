@@ -33,13 +33,6 @@ irm https://raw.githubusercontent.com/cwpetrich/abs-butler/main/install.ps1 | ie
 docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "${PWD}:/install" ghcr.io/cwpetrich/abs-butler-installer
 ```
 
-**Snap** — a supervised system service, on any distribution with snapd:
-
-```bash
-sudo snap install abs-butler
-sudo snap connect abs-butler:removable-media    # only if you want to organize files
-```
-
 Then open <http://localhost:13380>, pick a password, and connect to your AudiobookShelf server with
 an API token or an admin username and password. There is nothing to configure before first launch.
 
@@ -66,7 +59,7 @@ keeps a per-book report, can be applied later exactly as you read it, and can be
 **Getting started**
 - [Installing](docs/install.md) — every way to install, and which to pick
 - [Docker](docs/docker.md) — the installer, networking, paths, NAS libraries, updating
-- [Snap](docs/snap.md) — confinement, and reaching your library
+- [Snap](docs/snap.md) — building the snap in this repo, confinement, and reaching your library
 - [Configuration](docs/configuration.md) — environment variables, and how credentials are stored
 - [Upgrading from older versions](docs/upgrading.md)
 

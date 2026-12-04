@@ -33,19 +33,21 @@ ABS Butler runs beside your [Audiobookshelf](https://www.audiobookshelf.org) ser
 
 ## Install
 
-Runs on Linux, macOS and Windows as a Snap, a Docker container, or from source. The Docker installer finds Audiobookshelf on the same machine and fills in the settings for you:
+Runs on Linux, macOS and Windows in Docker, or from source. The Docker installer finds Audiobookshelf on the same machine and fills in the settings for you.
+
+On macOS and Linux, from a new folder:
 
 ```
 docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "${PWD}:/install" ghcr.io/cwpetrich/abs-butler-installer
 ```
 
-Or as a Snap:
+On Windows, in PowerShell:
 
 ```
-sudo snap install abs-butler
+irm https://raw.githubusercontent.com/cwpetrich/abs-butler/main/install.ps1 | iex
 ```
 
-Then open the web interface on port 13380. Full instructions, including Windows and building from source, are in the [README](https://github.com/cwpetrich/abs-butler#readme).
+Then open the web interface on port 13380. The compose file, and building from source, are in the [install guide](https://github.com/cwpetrich/abs-butler/blob/main/docs/install.md).
 
 ## Price
 

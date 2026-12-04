@@ -2,17 +2,10 @@
 
 # Installing
 
-Three ways to install it. All three run the same code against the same database format and are
+Docker, or from source. Both run the same code against the same database format and are
 configured the same way — from the web UI.
 
-**Snap** — a supervised system service, on any distribution with snapd:
-
-```bash
-sudo snap install abs-butler
-sudo snap connect abs-butler:removable-media    # only if you want to organize files
-```
-
-**Docker, with the installer** — recommended when abs-butler runs on the same machine as
+**Docker, with the installer** — start here when abs-butler runs on the same machine as
 AudiobookShelf. It settles the one thing the UI cannot: which library gets mounted in, since a
 mount is fixed when the container is created. From a new folder — on Windows, in PowerShell:
 
@@ -76,9 +69,11 @@ curl -O https://raw.githubusercontent.com/cwpetrich/abs-butler/main/docker-compo
 docker compose up -d butler
 ```
 
-**From source**, if you would rather not use either:
+**From source.** Node.js 22.13 or newer — the server uses `node:sqlite`, which that release added:
 
 ```bash
+git clone https://github.com/cwpetrich/abs-butler.git
+cd abs-butler
 npm install && npm run build
 node dist/index.js serve
 ```
@@ -96,14 +91,18 @@ own encryption key and keeps everything else in its database.
 
 | | Supervised | Data lives in | Reaching your library |
 | --- | --- | --- | --- |
-| **Snap** | yes, via systemd | `/var/snap/abs-butler/common` | `/mnt`, `/media`, `/run/media` only — [why](snap.md#reaching-your-library) |
 | **Docker** | yes, restart policy | the `butler-data` volume | any path you bind-mount, with `PUID`/`PGID` set |
 | **Source** | no — bring your own unit | `~/.local/share/abs-butler` | ordinary file permissions; the only one with no extra step |
 
-Snap is the least work on Ubuntu and most distributions. Docker is the least surprising if
-AudiobookShelf already runs in a container. From source is the most flexible and the only one where
-`organize` writes as your own user with nothing to configure — at the cost of supervising it
-yourself.
+The installer is the least work when AudiobookShelf already runs in a container on the same
+machine: it finds the server and the library and writes the compose file. The compose file on its
+own is that same container, with the library path left for you to set. From source is the most
+flexible, and the one where `organize` writes as your own user with nothing further to configure —
+at the cost of supervising it yourself.
+
+A snap recipe lives in [`snap/`](../snap/snapcraft.yaml), and each release builds it for amd64 and
+arm64. The Snap Store has no snap named `abs-butler`, so there is nothing for `snap install` to
+fetch. Building that file and installing it locally is [Snap](snap.md).
 
 ## About that first-run password
 
