@@ -69,6 +69,16 @@ curl -O https://raw.githubusercontent.com/cwpetrich/abs-butler/main/docker-compo
 docker compose up -d butler
 ```
 
+**Snap** — on Linux, from the [Snap Store](https://snapcraft.io/abs-butler), for amd64 and arm64:
+
+```bash
+sudo snap install abs-butler
+sudo snap connect abs-butler:removable-media    # only needed for organize
+```
+
+It runs as a system service, starts on boot, and refreshes itself when a release is published.
+Confinement, configuration and reaching your library are in [Snap](snap.md).
+
 **From source.** Node.js 22.13 or newer — the server uses `node:sqlite`, which that release added:
 
 ```bash
@@ -92,6 +102,7 @@ own encryption key and keeps everything else in its database.
 | | Supervised | Data lives in | Reaching your library |
 | --- | --- | --- | --- |
 | **Docker** | yes, restart policy | the `butler-data` volume | any path you bind-mount, with `PUID`/`PGID` set |
+| **Snap** | yes, systemd via snapd | `/var/snap/abs-butler/common` | only under `/mnt`, `/media` or `/run/media`, after connecting `removable-media` |
 | **Source** | no — bring your own unit | `~/.local/share/abs-butler` | ordinary file permissions; the only one with no extra step |
 
 The installer is the least work when AudiobookShelf already runs in a container on the same
@@ -100,9 +111,9 @@ own is that same container, with the library path left for you to set. From sour
 flexible, and the one where `organize` writes as your own user with nothing further to configure —
 at the cost of supervising it yourself.
 
-A snap recipe lives in [`snap/`](../snap/snapcraft.yaml), and each release builds it for amd64 and
-arm64. The Snap Store has no snap named `abs-butler`, so there is nothing for `snap install` to
-fetch. Building that file and installing it locally is [Snap](snap.md).
+The snap is the least work on a Linux machine without Docker: one command, and it updates itself.
+Its limit is confinement — `organize` reaches the library only under `/mnt`, `/media` or
+`/run/media`, so a library elsewhere needs a bind mount first ([Snap](snap.md#reaching-your-library)).
 
 ## About that first-run password
 
