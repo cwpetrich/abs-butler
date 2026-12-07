@@ -9,15 +9,16 @@ git tag v0.4.0
 git push --tags
 ```
 
-That fires `.github/workflows/release.yml`, which publishes the Docker image to GHCR and builds
-both snap architectures. Everything below is the setup that has to exist first, and it is one-time.
+That fires `.github/workflows/release.yml`, which publishes the Docker image to GHCR and publishes
+both snap architectures to the Snap Store. Everything below is the setup that has to exist first,
+and it is one-time.
 
 ## What runs when
 
 | Workflow | Trigger | Publishes |
 | --- | --- | --- |
 | **CI** | every push to `main`, every PR | nothing — it validates, and keeps the built snap and an amd64 image as downloadable artifacts |
-| **Release** | pushing a `v*` tag | the multi-arch Docker image, and the snap if store credentials are configured |
+| **Release** | pushing a `v*` tag | the multi-arch Docker image, and both snap architectures to the store's stable channel |
 
 CI is deliberately incapable of publishing. Nothing reaches a user because a branch was merged.
 
@@ -52,9 +53,14 @@ snapcraft export-login --snaps abs-butler \
   --acls package_access,package_push,package_update,package_release -
 ```
 
-That prints a credential blob. Copy it into the repository's
+`export-login` prompts for your Ubuntu One email, password and 2FA code, so run it in a real
+terminal; it refuses to prompt without one. It prints a credential blob. Copy it into the repository's
 **Settings → Secrets and variables → Actions → New repository secret**, named
 `SNAPCRAFT_STORE_CREDENTIALS`.
+
+After the first publish, check that the snap is **public** at snapcraft.io/abs-butler/settings →
+Visibility. A snap registered as private accepts and releases every upload, and the workflow reports
+success, while `snap install abs-butler` still answers that no such snap exists.
 
 The credential **expires** (a year by default). When it does, the publish step starts failing while
 everything else keeps working — re-run `export-login` and replace the secret.
@@ -63,8 +69,8 @@ everything else keeps working — re-run `export-login` and replace the secret.
 
 - `ghcr.io/cwpetrich/abs-butler:0.4.0`, `:0.4`, and `:latest`, each a manifest covering amd64 and
   arm64, so `docker pull` gets the right one with no flags.
-- Two `.snap` files on the run's artifacts. They are pushed to the store's stable channel only
-  when `SNAPCRAFT_STORE_CREDENTIALS` is set; until then the publish step is skipped.
+- Two `.snap` files, amd64 and arm64, released to the store's stable channel and kept on the
+  run's artifacts. Installed snaps pick the release up on their next automatic refresh.
 
 `docker-compose.yml` points at `:latest`, so an existing install upgrades with:
 
@@ -92,6 +98,9 @@ git push && git push --tags
 Use **Re-run jobs** on the original workflow run rather than re-tagging. It keeps the tag the run
 was triggered from, which is where the version comes from; a fresh dispatch has no tag to read, and
 the workflow is tag-only for exactly that reason.
+
+GitHub only allows a re-run within **30 days** of the original run. Past that, the way to publish
+is the next version: bump it, tag it, and push the tag.
 
 Re-running a successful Docker publish is harmless — it overwrites the same tags with the same
 content. Re-running a snap publish uploads a new revision to the store, which is also fine, just

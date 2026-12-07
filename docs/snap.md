@@ -3,32 +3,25 @@
 # Running abs-butler as a snap
 
 The snap packages abs-butler as a system service, supervised by systemd, with the same CLI available
-against the same database. The recipe is `snap/snapcraft.yaml`. A release builds it for **amd64 and
-arm64** and uploads the files as workflow artifacts. It does not publish them: the store step runs
-only when `SNAPCRAFT_STORE_CREDENTIALS` is set, and the Snap Store has no snap named `abs-butler`.
+against the same database. It is published to the [Snap Store](https://snapcraft.io/abs-butler) for
+**amd64 and arm64**, so a Raspberry Pi or an ARM NAS gets the right build with no flags.
 
-To run this package, build it and install the file you built.
-
-## Building it
+## Installing it
 
 ```bash
-sudo snap install snapcraft --classic
-sudo lxd init --auto
-snapcraft pack --use-lxd
-sudo snap install --dangerous ./abs-butler_*.snap
+sudo snap install abs-butler
 sudo snap connect abs-butler:removable-media    # only needed for organize
 ```
 
-`--dangerous` is required because a locally built snap carries no store signature.
+Every release is published to the `stable` channel, and snapd refreshes installed snaps on its own,
+usually within a day. To update now rather than wait:
 
-The build bundles Node from nodejs.org, pinned by checksum in `snap/snapcraft.yaml`, because Ubuntu
-24.04 ships Node 18 and `node:sqlite` needs 22.13 or newer. Nothing in abs-butler compiles: the only
-runtime dependencies are `commander`, `dotenv`, and `zod`, and SQLite is built into Node.
-`snapcraft pack` builds for the machine you are on. A Raspberry Pi or an ARM NAS needs the arm64
-build, which the release workflow produces on an arm64 runner.
+```bash
+sudo snap refresh abs-butler
+```
 
-Open <http://localhost:13380>, set a password, and add your server's URL and API token. The service
-starts automatically on install and on boot.
+Then open <http://localhost:13380>, set a password, and add your server's URL and API token. The
+service starts automatically on install and on boot.
 
 Connecting `removable-media` is required if you want to organize files, and it has no equivalent
 elsewhere — see [Reaching your library](#reaching-your-library).
@@ -146,6 +139,26 @@ $ abs-butler configure --file-changes on
 ```
 
 Use `sudo` for all of it and the distinction never comes up.
+
+## Building it yourself
+
+The recipe is [`snap/snapcraft.yaml`](../snap/snapcraft.yaml). To try a change before it is
+released:
+
+```bash
+sudo snap install snapcraft --classic
+sudo lxd init --auto
+snapcraft pack --use-lxd
+sudo snap install --dangerous ./abs-butler_*.snap
+```
+
+`--dangerous` is required because a locally built snap carries no store signature. It also means
+snapd will not refresh it from the store. `sudo snap refresh abs-butler --amend` goes back to the
+store's build and keeps your data; `snap remove` would delete the database. `snapcraft pack` builds for the machine you are on.
+
+The build bundles Node from nodejs.org, pinned by checksum in `snap/snapcraft.yaml`, because Ubuntu
+24.04 ships Node 18 and `node:sqlite` needs 22.13 or newer. Nothing in abs-butler compiles: the only
+runtime dependencies are `commander`, `dotenv`, and `zod`, and SQLite is built into Node.
 
 ## Service management
 

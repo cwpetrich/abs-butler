@@ -33,10 +33,18 @@ irm https://raw.githubusercontent.com/cwpetrich/abs-butler/main/install.ps1 | ie
 docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "${PWD}:/install" ghcr.io/cwpetrich/abs-butler-installer
 ```
 
-Then open <http://localhost:13380>, pick a password, and connect to your AudiobookShelf server with
+**Snap** — on Linux, from the Snap Store, for amd64 and arm64. It runs as a system service and
+updates itself:
+
+```bash
+sudo snap install abs-butler
+sudo snap connect abs-butler:removable-media    # only needed for organize
+```
+
+Either way, open <http://localhost:13380>, pick a password, and connect to your AudiobookShelf server with
 an API token or an admin username and password. There is nothing to configure before first launch.
 
-Docker by hand, running from source, updating, and which install to pick: see
+Docker by hand, the snap, running from source, updating, and which install to pick: see
 **[Installing](docs/install.md)**.
 
 ## What it does
@@ -59,7 +67,7 @@ keeps a per-book report, can be applied later exactly as you read it, and can be
 **Getting started**
 - [Installing](docs/install.md) — every way to install, and which to pick
 - [Docker](docs/docker.md) — the installer, networking, paths, NAS libraries, updating
-- [Snap](docs/snap.md) — building the snap in this repo, confinement, and reaching your library
+- [Snap](docs/snap.md) — installing from the Snap Store, configuration, and reaching your library
 - [Configuration](docs/configuration.md) — environment variables, and how credentials are stored
 - [Upgrading from older versions](docs/upgrading.md)
 
